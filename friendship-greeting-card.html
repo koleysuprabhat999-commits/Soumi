@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff7f4">
+  <meta name="description" content="A little friendship greeting card with a 30-question quiz.">
+  <title>A Little Surprise for You 💌</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --pink: #df829c;
+      --pink-dark: #bd607d;
+      --ink: #49333e;
+      --muted: #927d86;
+      --cream: #fff8f3;
+      --line: #f0dfe5;
+      --soft: #fff0f3;
+      --shadow: 0 18px 55px rgba(100, 50, 70, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      background:
+        radial-gradient(circle at 8% 8%, #ffe2e9, transparent 34%),
+        radial-gradient(circle at 92% 90%, #f8e4d7, transparent 36%),
+        var(--cream);
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    .container { width: 100%; max-width: 540px; margin: auto; }
+
+    .card {
+      padding: 30px 24px;
+      border: 1px solid rgba(255,255,255,.95);
+      border-radius: 26px;
+      background: rgba(255,255,255,.93);
+      box-shadow: var(--shadow);
+      animation: appear .45s ease both;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3 { font-family: "Playfair Display", serif; }
+    h1 { font-size: clamp(29px, 8vw, 38px); line-height: 1.2; margin: 12px 0; }
+    h2 { font-size: 26px; line-height: 1.3; }
+    p { color: var(--muted); line-height: 1.7; }
+    .center { text-align: center; }
+    .heart { font-size: 52px; animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.1); } }
+
+    .envelope {
+      position: relative;
+      width: 190px;
+      height: 125px;
+      margin: 30px auto;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #e9a0b5;
+      box-shadow: 0 12px 25px #dca2b555;
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      border-left: 95px solid transparent;
+      border-right: 95px solid transparent;
+      border-top: 76px solid #f3bdca;
+      transform-origin: top;
+      transition: transform .75s ease;
+    }
+
+    .envelope.open::before { transform: rotateX(180deg); }
+    .envelope span { z-index: 1; font-size: 42px; }
+
+    .primary, .secondary, .google {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+
+    .primary {
+      border: 0;
+      color: white;
+      background: var(--pink);
+      box-shadow: 0 6px 16px #e98ca555;
+    }
+    .primary:hover:not(:disabled) { background: var(--pink-dark); transform: translateY(-1px); }
+    .secondary { color: #99576e; background: var(--soft); border: 1px solid var(--line); }
+    .secondary:hover:not(:disabled) { background: #ffe7ed; }
+    .google { color: var(--ink); background: white; border: 1px solid #e8dfe2; }
+    .google:hover:not(:disabled) { background: #fff7f9; }
+
+    .small { font-size: 12px; }
+    .status { min-height: 22px; margin: 12px 0; color: #ad526b; font-size: 13px; line-height: 1.5; }
+    .hello { color: var(--pink-dark); }
+
+    .notice {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #806b75;
+      background: #fff7f8;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .topline { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 12px; color: var(--muted); font-size: 13px; }
+    .progress { height: 8px; margin-bottom: 25px; overflow: hidden; border-radius: 20px; background: #f5e6eb; }
+    .progress-fill { height: 100%; width: 0; border-radius: 20px; background: linear-gradient(90deg, #e98ca5, #d98cb8); transition: width .25s ease; }
+    .question { min-height: 100px; }
+    .question h2 { margin: 0 0 18px; }
+    .option { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 14px; border: 1px solid var(--line); border-radius: 13px; cursor: pointer; transition: .2s; }
+    .option:has(input:checked) { border-color: var(--pink); background: #fff0f4; }
+    .option input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--pink-dark); }
+    .answer-input { width: 100%; min-height: 110px; padding: 14px; border: 1px solid var(--line); border-radius: 13px; outline: none; resize: vertical; color: var(--ink); background: #fffafa; }
+    .answer-input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px #e98ca51c; }
+    .nav { display: flex; gap: 12px; margin-top: 22px; }
+    .nav button { flex: 1; }
+    .consent { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; color: #806b75; font-size: 13px; line-height: 1.5; }
+    .consent input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--pink-dark); }
+    .footer { margin-top: 20px; color: #ad929d; font-size: 11px; text-align: center; }
+    .review-list { max-height: 42vh; overflow: auto; padding-left: 20px; color: var(--muted); line-height: 1.6; }
+    .review-list li { margin: 0 0 12px; }
+    .review-list strong { color: var(--ink); }
+
+    @media (max-width: 390px) {
+      body { padding: 12px; }
+      .card { padding: 23px 17px; }
+      .question h2 { font-size: 23px; }
+      .nav { gap: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <!-- SCREEN 1: WELCOME -->
+    <section class="card center" id="welcome">
+      <div class="heart" aria-hidden="true">💌</div>
+      <h1>A Little Surprise<br>For You</h1>
+      <p>Someone has prepared something special for you.</p>
+      <div class="envelope" id="envelope" aria-hidden="true"><span>💗</span></div>
+      <p>Open this little envelope and discover your surprise.</p>
+      <button class="primary" id="openBtn" type="button">Open Your Card ✨</button>
+      <div class="footer">Made with love ♡</div>
+    </section>
+
+    <!-- SCREEN 2: GOOGLE LOGIN -->
+    <section class="card center hidden" id="login">
+      <div class="heart" aria-hidden="true">🌷</div>
+      <h1>Before We Begin</h1>
+      <p>Please sign in with your Google account to open your personal greeting card.</p>
+      <button class="google" id="loginBtn" type="button">
+        <span aria-hidden="true">🌐</span> Continue with Google
+      </button>
+      <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
+      <p class="small">Your Google profile name and email will be used to personalize this card and identify your quiz submission.</p>
+      <div class="footer">Your little friendship moment ♡</div>
+    </section>
+
+    <!-- SCREEN 3: PERSONAL GREETING -->
+    <section class="card center hidden" id="greeting">
+      <div class="heart" aria-hidden="true">🌸</div>
+      <p class="hello">A special message for</p>
+      <h1 id="userName">Friend!</h1>
+      <p>Life becomes a little more beautiful with wonderful people around us. Today, I have 30 little questions for you!</p>
+      <div class="notice">
+        <strong>Before you continue:</strong> If you choose to submit, your Google profile name, email address and all 30 answers will be sent to the card creator by email. Please do not include passwords or sensitive private information. You can leave without submitting.
+      </div>
+      <button class="primary" id="startQuiz" type="button" style="margin-top:20px">Let's Begin 💕</button>
+      <button class="secondary" id="logoutBtn" type="button" style="margin-top:10px">Sign Out</button>
+    </section>
+
+    <!-- SCREEN 4: QUIZ -->
+    <section class="card hidden" id="quiz">
+      <div class="center">
+        <div class="heart" style="font-size:35px" aria-hidden="true">💗</div>
+        <h2>Friendship Quiz</h2>
+        <p>A little fun, a little friendship!</p>
+      </div>
+      <div class="topline">
+        <span id="questionNumber">Question 1 of 30</span>
+        <span id="percentage">3%</span>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="1" id="progress">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="question"><h2 id="questionText"></h2></div>
+      <div id="answerArea"></div>
+      <div class="status" id="quizStatus" role="status" aria-live="polite"></div>
+      <div class="nav" id="quizNav">
+        <button class="secondary" id="prevBtn" type="button">← Previous</button>
+        <button class="primary" id="nextBtn" type="button">Next →</button>
+      </div>
+      <div class="footer">One question at a time ♡</div>
+    </section>
+
+    <!-- SCREEN 5: REVIEW AND CONSENT -->
+    <section class="card hidden" id="review">
+      <div class="center">
+        <div class="heart" style="font-size:42px" aria-hidden="true">💌</div>
+        <h2>One Last Look</h2>
+        <p>Check your answers before sending them.</p>
+      </div>
+      <ol class="review-list" id="reviewList"></ol>
+      <div class="notice">Your name, Google email address and answers will be emailed to the card creator. Only press send if you agree.</div>
+      <label class="consent">
+        <input type="checkbox" id="consentCheckbox">
+        <span>I understand and agree to send my name, Google email address and all 30 answers to the card creator.</span>
+      </label>
+      <div class="status" id="reviewStatus" role="status" aria-live="polite"></div>
+      <div class="nav">
+        <button class="secondary" id="backToQuizBtn" type="button">← Edit answers</button>
+        <button class="primary" id="submitBtn" type="button">Confirm & Send 💌</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: THANK YOU -->
+    <section class="card center hidden" id="thanks">
+      <div class="heart" aria-hidden="true">💖</div>
+      <h1>Thank You!</h1>
+      <p id="thanksName">Dear friend,</p>
+      <p>Your answers have been successfully sent. Thank you for spending a little time with this friendship card.</p>
+      <h2>Stay happy, always! 🌷</h2>
+      <p class="small">A little friendship, a lot of memories.</p>
+      <div class="footer">Made with love ♡</div>
+    </section>
+
+  </main>
+
+  <!-- EmailJS browser SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <script type="module">
+    // =========================================================
+    // SETUP: Replace the placeholder values below with your own.
+    // Firebase web config is public app configuration, not a
+    // service-account secret. Never add private server keys here.
+    // =========================================================
+
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_FIREBASE_APP_ID"
+    };
+
+    const EMAILJS_PUBLIC_KEY = "YOUR_EMAILJS_PUBLIC_KEY";
+    const EMAILJS_SERVICE_ID = "YOUR_EMAILJS_SERVICE_ID";
+    const EMAILJS_TEMPLATE_ID = "YOUR_EMAILJS_TEMPLATE_ID";
+
+    // =========================================================
+    // QUESTIONS: Edit the wording/options here.
+    // Use type "mcq" for multiple choice or "text" for written.
+    // =========================================================
+
+    const questions = [
+      { type: "mcq", q: "What makes a friendship special?", options: ["Trust", "Laughter", "Support", "All of these"] },
+      { type: "text", q: "What is your favourite memory with a friend?" },
+      { type: "mcq", q: "Choose your perfect friendship day.", options: ["Movie day", "Long conversations", "Travel together", "Food and fun"] },
+      { type: "text", q: "What is one word that describes you?" },
+      { type: "mcq", q: "Which quality matters most in a friend?", options: ["Honesty", "Loyalty", "Kindness", "Understanding"] },
+      { type: "text", q: "What is your favourite song at the moment?" },
+      { type: "mcq", q: "Are you a morning person or a night owl?", options: ["Morning person", "Night owl", "Both", "Neither"] },
+      { type: "text", q: "What is one place you would love to visit?" },
+      { type: "mcq", q: "Pick your favourite snack.", options: ["Pizza", "Chocolate", "Ice cream", "Street food"] },
+      { type: "text", q: "What always makes you smile?" },
+      { type: "mcq", q: "What would you choose for a holiday?", options: ["Mountains", "Beach", "City adventure", "Stay at home"] },
+      { type: "text", q: "What is your favourite childhood memory?" },
+      { type: "mcq", q: "How do you usually spend your free time?", options: ["Music", "Movies", "Sports", "Reading"] },
+      { type: "text", q: "What is one thing on your bucket list?" },
+      { type: "mcq", q: "Which describes your personality best?", options: ["Funny", "Quiet", "Adventurous", "Creative"] },
+      { type: "text", q: "Which fictional character do you like?" },
+      { type: "mcq", q: "What kind of messages do you prefer?", options: ["Funny memes", "Motivational messages", "Long conversations", "Simple hellos"] },
+      { type: "text", q: "What is your favourite season and why?" },
+      { type: "mcq", q: "Choose a superpower.", options: ["Flying", "Time travel", "Teleportation", "Reading minds"] },
+      { type: "text", q: "What is something new you want to learn?" },
+      { type: "mcq", q: "What is your ideal weekend?", options: ["Going out", "Sleeping", "Meeting friends", "Watching movies"] },
+      { type: "text", q: "What is your dream career or ambition?" },
+      { type: "mcq", q: "Which type of movie do you enjoy?", options: ["Comedy", "Romance", "Action", "Thriller"] },
+      { type: "text", q: "What is one thing you are grateful for?" },
+      { type: "mcq", q: "Choose your favourite weather.", options: ["Rainy", "Sunny", "Winter", "Cloudy"] },
+      { type: "text", q: "What is your favourite way to celebrate a special day?" },
+      { type: "mcq", q: "What is more important to you?", options: ["Time", "Trust", "Respect", "Happiness"] },
+      { type: "text", q: "What advice would you give your younger self?" },
+      { type: "mcq", q: "How would you describe a perfect friendship?", options: ["Always supportive", "Full of laughter", "Honest and caring", "All of these"] },
+      { type: "text", q: "Write a little message for the person who made this card." }
+    ];
+
+    // =========================================================
+    // FIREBASE INITIALIZATION
+    // =========================================================
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    const $ = (id) => document.getElementById(id);
+    const screenIds = ["welcome", "login", "greeting", "quiz", "review", "thanks"];
+
+    function showScreen(id) {
+      screenIds.forEach((screenId) => $(screenId).classList.add("hidden"));
+      $(id).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function configIsReady() {
+      return !Object.values(FIREBASE_CONFIG).some((value) =>
+        typeof value !== "string" || value.startsWith("YOUR_")
+      );
+    }
+
+    function emailConfigIsReady() {
+      return [EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID]
+        .every((value) => typeof value === "string" && value && !value.startsWith("YOUR_"));
+    }
+
+    let auth = null;
+    let currentUser = null;
+    let currentQuestion = 0;
+    let answers = Array(questions.length).fill("");
+    let submitting = false;
+
+    if (questions.length !== 30) {
+      console.error("The quiz must contain exactly 30 questions.");
+    }
+
+    if (window.emailjs) {
+      // EmailJS public key is intended for browser-side use.
+      if (emailConfigIsReady()) {
+        window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      }
+    }
+
+    if (configIsReady()) {
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+
+        $("loginBtn").addEventListener("click", async () => {
+          $("loginStatus").textContent = "Opening Google sign-in…";
+          $("loginBtn").disabled = true;
+          try {
+            await signInWithRedirect(auth, provider);
+          } catch (error) {
+            console.error(error);
+            $("loginStatus").textContent = "Could not start Google sign-in. Check your Firebase setup and authorized domain, then try again.";
+            $("loginBtn").disabled = false;
+          }
+        });
+
+        getRedirectResult(auth).catch((error) => {
+          console.error(error);
+          $("loginStatus").textContent = "Google sign-in did not complete. Please try again.";
+          $("loginBtn").disabled = false;
+        });
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            const email = (user.email || "").toLowerCase();
+            if (!email || !email.endsWith("@gmail.com")) {
+              signOut(auth).finally(() => {
+                currentUser = null;
+                showScreen("login");
+                $("loginStatus").textContent = "Please sign in with a Gmail address ending in @gmail.com.";
+              });
+              return;
+            }
+            $("userName").textContent = user.displayName || "Friend";
+            showScreen("greeting");
+          }
+        });
+      } catch (error) {
+        console.error(error);
+        $("loginStatus").textContent = "Firebase could not initialize. Check the configuration values in this file.";
+      }
+    } else {
+      $("loginStatus").textContent = "Setup needed: add your Firebase configuration values in the JavaScript section of this file.";
+    }
+
+    // =========================================================
+    // CARD OPENING AND SIGN OUT
+    // =========================================================
+
+    $("openBtn").addEventListener("click", () => {
+      $("envelope").classList.add("open");
+      setTimeout(() => showScreen("login"), 650);
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      if (auth) {
+        try { await signOut(auth); } catch (error) { console.error(error); }
+      }
+      currentUser = null;
+      $("loginBtn").disabled = false;
+      showScreen("welcome");
+    });
+
+    // =========================================================
+    // QUIZ RENDERING AND NAVIGATION
+    // =========================================================
+
+    $("startQuiz").addEventListener("click", () => {
+      currentQuestion = 0;
+      renderQuestion();
+      showScreen("quiz");
+    });
+
+    function isAnswered(index) {
+      return typeof answers[index] === "string" && answers[index].trim().length > 0;
+    }
+
+    function saveVisibleAnswer() {
+      const item = questions[currentQuestion];
+      if (item.type === "text") {
+        const field = $("answerArea").querySelector("textarea");
+        if (field) answers[currentQuestion] = field.value.trim();
+      }
+    }
+
+    function renderQuestion() {
+      const item = questions[currentQuestion];
+      const number = currentQuestion + 1;
+      const percent = Math.round((number / questions.length) * 100);
+
+      $("questionNumber").textContent = `Question ${number} of ${questions.length}`;
+      $("percentage").textContent = `${percent}%`;
+      $("progressFill").style.width = `${percent}%`;
+      $("progress").setAttribute("aria-valuenow", String(number));
+      $("questionText").textContent = item.q;
+      $("quizStatus").textContent = "";
+      $("answerArea").replaceChildren();
+
+      if (item.type === "mcq") {
+        item.options.forEach((option, index) => {
+          const label = document.createElement("label");
+          label.className = "option";
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "quiz-answer";
+          input.value = option;
+          input.checked = answers[currentQuestion] === option;
+          input.setAttribute("aria-label", option);
+          input.addEventListener("change", () => {
+            answers[currentQuestion] = option;
+          });
+
+          const text = document.createElement("span");
+          text.textContent = option;
+          label.append(input, text);
+          $("answerArea").append(label);
+        });
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.className = "answer-input";
+        textarea.placeholder = "Write your answer here…";
+        textarea.maxLength = 500;
+        textarea.value = answers[currentQuestion];
+        textarea.setAttribute("aria-label", "Your answer");
+        textarea.addEventListener("input", () => {
+          answers[currentQuestion] = textarea.value;
+        });
+        $("answerArea").append(textarea);
+      }
+
+      $("prevBtn").disabled = currentQuestion === 0;
+      $("nextBtn").textContent = currentQuestion === questions.length - 1
+        ? "Review answers →"
+        : "Next →";
+    }
+
+    $("prevBtn").addEventListener("click", () => {
+      saveVisibleAnswer();
+      if (currentQuestion > 0) {
+        currentQuestion -= 1;
+        renderQuestion();
+      }
+    });
+
+    $("nextBtn").addEventListener("click", () => {
+      saveVisibleAnswer();
+
+      if (!isAnswered(currentQuestion)) {
+        $("quizStatus").textContent = "Please answer this question before continuing. 💗";
+        return;
+      }
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion += 1;
+        renderQuestion();
+        return;
+      }
+
+      const firstMissing = answers.findIndex((answer) => !String(answer).trim());
+      if (firstMissing !== -1) {
+        currentQuestion = firstMissing;
+        renderQuestion();
+        $("quizStatus").textContent = "Please complete every question.";
+        return;
+      }
+
+      renderReview();
+      showScreen("review");
+    });
+
+    // =========================================================
+    // REVIEW, CONSENT, AND EMAIL SUBMISSION
+    // =========================================================
+
+    function renderReview() {
+      const list = $("reviewList");
+      list.replaceChildren();
+
+      questions.forEach((question, index) => {
+        const item = document.createElement("li");
+        const questionText = document.createElement("strong");
+        questionText.textContent = question.q;
+        const answerText = document.createElement("div");
+        answerText.textContent = answers[index];
+        item.append(questionText, answerText);
+        list.append(item);
+      });
+
+      $("consentCheckbox").checked = false;
+      $("reviewStatus").textContent = "";
+      $("submitBtn").disabled = false;
+    }
+
+    $("backToQuizBtn").addEventListener("click", () => {
+      currentQuestion = questions.length - 1;
+      renderQuestion();
+      showScreen("quiz");
+    });
+
+    $("submitBtn").addEventListener("click", async () => {
+      if (submitting) return;
+
+      if (!currentUser || !currentUser.email) {
+        $("reviewStatus").textContent = "Your sign-in session is missing. Please sign in again.";
+        return;
+      }
+
+      if (!$("consentCheckbox").checked) {
+        $("reviewStatus").textContent = "Please tick the consent box before sending.";
+        return;
+      }
+
+      const missing = answers.findIndex((answer) => !String(answer).trim());
+      if (missing !== -1) {
+        currentQuestion = missing;
+        renderQuestion();
+        showScreen("quiz");
+        $("quizStatus").textContent = "Please complete all 30 questions before submitting.";
+        return;
+      }
+
+      if (!emailConfigIsReady()) {
+        $("reviewStatus").textContent = "EmailJS setup is incomplete. Add your EmailJS public key, service ID and template ID to this file.";
+        return;
+      }
+
+      if (!window.emailjs) {
+        $("reviewStatus").textContent = "Email service did not load. Check your internet connection and try again.";
+        return;
+      }
+
+      submitting = true;
+      $("submitBtn").disabled = true;
+      $("backToQuizBtn").disabled = true;
+      $("submitBtn").textContent = "Sending…";
+      $("reviewStatus").textContent = "Sending your answers securely over the email service…";
+
+      const formattedAnswers = questions.map((question, index) =>
+        `${index + 1}. ${question.q}\nAnswer: ${answers[index]}`
+      ).join("\n\n");
+
+      const templateParams = {
+        user_name: currentUser.displayName || "Friend",
+        user_email: currentUser.email,
+        quiz_answers: formattedAnswers,
+        submitted_at: new Date().toLocaleString()
+      };
+
+      try {
+        await window.emailjs.send(
+          EMAILJS_SERVICE_ID,
+          EMAILJS_TEMPLATE_ID,
+          templateParams
+        );
+
+        $("thanksName").textContent = `Dear ${currentUser.displayName || "friend"},`;
+        showScreen("thanks");
+      } catch (error) {
+        console.error("EmailJS submission error:", error);
+        $("reviewStatus").textContent = "The email could not be sent. Please check your EmailJS service/template settings and try again.";
+        submitting = false;
+        $("submitBtn").disabled = false;
+        $("backToQuizBtn").disabled = false;
+        $("submitBtn").textContent = "Confirm & Send 💌";
+      }
+    });
+
+    // Keep the first screen visible until the visitor opens the card.
+  </script>
+</body>
+</html>
